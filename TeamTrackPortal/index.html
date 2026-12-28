@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Project Portal</title>
+<style>
+body{margin:0;background:#f2f5f4;font-family:"Segoe UI",system-ui,sans-serif;color:#18211f}
+p{max-width:44ch;margin:20vh auto;padding:0 20px;line-height:1.5}
+</style>
+</head>
+<body>
+<p id="message">Opening the portal…</p>
+<script>
+// Paste the web app address between the quotes. It starts with https://script.google.com/macros/s/ and ends with /exec
+const PORTAL = 'https://script.google.com/macros/s/AKfycbxB0HtrqXb7_HyrSr1ZUkqIIY5aFuwr5yz47GPuptRojQqV4kxWXuIwpVRiqmUxUg-h9A/exec';
+
+// This page only forwards people to the portal on Google. Nobody types a password here.
+// The invite link is this page's address followed by # and a code. The browser remembers
+// the code, so the short address alone also works after the first visit.
+const isCode = s => /^[0-9a-f]{32}$/.test(s);
+let invite = location.hash.slice(1);
+try {
+  if (isCode(invite)) localStorage.setItem('portal-invite', invite);
+  else invite = localStorage.getItem('portal-invite') || '';
+} catch { /* This browser blocks storage. The full link still works. */ }
+addEventListener('hashchange', () => location.reload());
+
+const say = text => { document.getElementById('message').textContent = text; };
+if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(PORTAL)) say('The portal address has not been filled in yet. Open this file in a text editor and paste the web app address into the PORTAL line.');
+else if (!isCode(invite)) say('This portal opens only with its invite link. Ask the person who runs it for the link.');
+else location.replace(PORTAL + '?invite=' + invite);
+</script>
+</body>
+</html>
